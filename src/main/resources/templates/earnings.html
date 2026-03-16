@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Earnings — UberInspired Driver</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="min-h-screen bg-gray-950 text-white">
+
+<nav class="bg-gray-900 border-b border-gray-800 px-6 py-4 flex items-center gap-4">
+    <a href="/driver/dashboard" class="text-gray-400 hover:text-white">← Dashboard</a>
+    <span class="font-bold text-lg">Earnings Dashboard</span>
+</nav>
+
+<div class="max-w-3xl mx-auto px-6 py-8">
+
+    <!-- Total Earnings Hero -->
+    <div class="bg-gradient-to-br from-yellow-400 to-yellow-500 rounded-2xl p-8 mb-6 text-black">
+        <p class="text-sm font-semibold uppercase tracking-wide opacity-70">Total Earnings</p>
+        <p class="text-5xl font-extrabold mt-2" th:text="'$' + ${#numbers.formatDecimal(totalEarnings, 1, 2)}">$0.00</p>
+        <p class="mt-2 opacity-70">All time earnings from completed rides</p>
+    </div>
+
+    <!-- Payment History -->
+    <h2 class="text-xl font-bold mb-4">Payment History</h2>
+
+    <div th:if="${payments.empty}" class="text-center py-12 text-gray-500">
+        <p class="text-4xl mb-4">💰</p>
+        <p class="text-lg font-semibold">No payments yet</p>
+        <p class="mt-2 text-sm">Complete rides to see your earnings here</p>
+    </div>
+
+    <div class="space-y-4" th:unless="${payments.empty}">
+        <div th:each="payment : ${payments}"
+             class="bg-gray-800 rounded-2xl border border-gray-700 p-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="font-semibold">Ride #<span th:text="${payment.rideId}">—</span></p>
+                    <p class="text-sm text-gray-400 mt-1" th:text="${#temporals.format(payment.createdAt, 'MMM dd, yyyy HH:mm')} ?: '—'">Date</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-xl font-bold text-green-400" th:text="'$' + ${payment.driverEarning}">$0.00</p>
+                    <span th:class="${payment.status.name() == 'COMPLETED'} ? 'text-xs text-green-400' : 'text-xs text-yellow-400'"
+                          th:text="${payment.status}">STATUS</span>
+                </div>
+            </div>
+            <div class="mt-3 pt-3 border-t border-gray-700 flex gap-6 text-sm text-gray-400">
+                <span>Total: $<span th:text="${payment.amount}">0</span></span>
+                <span>Platform fee: $<span th:text="${payment.platformFee}">0</span></span>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

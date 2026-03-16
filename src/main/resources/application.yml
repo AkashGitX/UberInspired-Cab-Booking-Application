@@ -1,0 +1,108 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: UberInspired Cab Service
+
+  # ===== DATASOURCE (PostgreSQL) =====
+  datasource:
+    url: jdbc:postgresql://${PGHOST:localhost}:${PGPORT:5432}/${PGDATABASE:cabservice}
+    username: ${PGUSER:postgres}
+    password: ${PGPASSWORD:password}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  # ===== JPA / HIBERNATE =====
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+        envers:
+          audit_table_suffix: _audit
+          revision_field_name: rev
+          revision_type_field_name: rev_type
+          store_data_at_delete: true
+
+  # ===== REDIS =====
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 10
+          max-idle: 5
+          min-idle: 1
+
+  # ===== CACHE =====
+  # Using 'simple' cache so app starts even if Redis is unavailable.
+  # Redis is used directly via RedisTemplate in services for driver locations.
+  cache:
+    type: simple
+
+  # ===== THYMELEAF =====
+  thymeleaf:
+    cache: false
+    prefix: classpath:/templates/
+    suffix: .html
+    encoding: UTF-8
+
+  # ===== QUARTZ =====
+  quartz:
+    job-store-type: memory
+    properties:
+      org:
+        quartz:
+          scheduler:
+            instanceName: CabServiceScheduler
+          threadPool:
+            threadCount: 5
+
+  # ===== SERVLET (file upload) =====
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+# ===== LOGGING (Log4j2) =====
+logging:
+  config: classpath:log4j2.xml
+
+# ===== APP CUSTOM CONFIG =====
+app:
+  jwt:
+    secret: ${JWT_SECRET:UberInspiredCabServiceSecretKey2024SuperSecureBase64EncodedString==}
+    expiration-ms: 86400000      # 24 hours
+    refresh-expiration-ms: 604800000  # 7 days
+
+  stripe:
+    secret-key: ${STRIPE_SECRET_KEY:PASTE_YOUR_KEY_HERE}
+    webhook-secret: ${STRIPE_WEBHOOK_SECRET:PASTE_YOUR_WEBHOOK_SECRET_HERE}
+    currency: usd
+
+  ride:
+    base-fare: 2.50
+    per-km-rate: 1.20
+    per-min-rate: 0.25
+    surge-multiplier: 1.5
+    search-radius-km: 10.0
+    driver-accept-timeout-seconds: 30
+
+  driver:
+    location-ttl-seconds: 300

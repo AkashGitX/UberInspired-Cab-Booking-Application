@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Track Ride — UberInspired</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="min-h-screen bg-gray-950 text-white">
+
+<nav class="bg-gray-900 border-b border-gray-800 px-6 py-4 flex items-center gap-4">
+    <a href="/user/dashboard" class="text-gray-400 hover:text-white">← Dashboard</a>
+    <span class="font-bold text-lg">Live Ride Tracking</span>
+</nav>
+
+<div class="max-w-2xl mx-auto px-6 py-8">
+
+    <!-- Ride Status Timeline -->
+    <div class="bg-gray-800 rounded-2xl border border-gray-700 p-6 mb-6">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="font-bold text-lg">Ride Status</h2>
+            <span id="statusBadge" class="px-3 py-1 bg-yellow-400/20 text-yellow-400 text-sm font-semibold rounded-full">
+                LOADING...
+            </span>
+        </div>
+
+        <!-- Progress Steps -->
+        <div class="relative">
+            <div class="absolute left-5 top-0 bottom-0 w-0.5 bg-gray-700"></div>
+            <div class="space-y-6">
+                <div class="flex items-center gap-4" id="step-REQUESTED">
+                    <div class="w-10 h-10 rounded-full border-2 border-gray-600 flex items-center justify-center text-sm z-10 bg-gray-800">📱</div>
+                    <div>
+                        <p class="font-semibold">Ride Requested</p>
+                        <p class="text-sm text-gray-400">Finding you a driver</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4" id="step-ACCEPTED">
+                    <div class="w-10 h-10 rounded-full border-2 border-gray-600 flex items-center justify-center text-sm z-10 bg-gray-800">✅</div>
+                    <div>
+                        <p class="font-semibold">Driver Accepted</p>
+                        <p class="text-sm text-gray-400">Driver confirmed your ride</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4" id="step-ARRIVING">
+                    <div class="w-10 h-10 rounded-full border-2 border-gray-600 flex items-center justify-center text-sm z-10 bg-gray-800">🚗</div>
+                    <div>
+                        <p class="font-semibold">Driver Arriving</p>
+                        <p class="text-sm text-gray-400">Driver is on the way to you</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4" id="step-STARTED">
+                    <div class="w-10 h-10 rounded-full border-2 border-gray-600 flex items-center justify-center text-sm z-10 bg-gray-800">🛣️</div>
+                    <div>
+                        <p class="font-semibold">Ride Started</p>
+                        <p class="text-sm text-gray-400">On the way to destination</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4" id="step-COMPLETED">
+                    <div class="w-10 h-10 rounded-full border-2 border-gray-600 flex items-center justify-center text-sm z-10 bg-gray-800">🏁</div>
+                    <div>
+                        <p class="font-semibold">Ride Completed</p>
+                        <p class="text-sm text-gray-400">Arrived at destination</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4" id="step-PAID">
+                    <div class="w-10 h-10 rounded-full border-2 border-gray-600 flex items-center justify-center text-sm z-10 bg-gray-800">💳</div>
+                    <div>
+                        <p class="font-semibold">Payment Done</p>
+                        <p class="text-sm text-gray-400">Ride settled</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Driver Info -->
+    <div id="driverCard" class="bg-gray-800 rounded-2xl border border-gray-700 p-6 mb-6 hidden">
+        <h3 class="font-bold mb-4 text-yellow-400">Your Driver</h3>
+        <div class="flex items-center gap-4">
+            <div class="w-14 h-14 bg-yellow-400/20 rounded-full flex items-center justify-center text-3xl">🧑</div>
+            <div class="flex-1">
+                <p id="driverName" class="font-bold text-lg">—</p>
+                <p id="vehicleInfo" class="text-gray-400 text-sm">—</p>
+                <p id="driverPhone" class="text-gray-400 text-sm">—</p>
+            </div>
+            <div class="text-right">
+                <p class="text-xs text-gray-400">Plate</p>
+                <p id="vehiclePlate" class="font-bold text-yellow-400">—</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fare -->
+    <div id="fareCard" class="bg-gray-800 rounded-2xl border border-gray-700 p-6 mb-6">
+        <div class="grid grid-cols-3 gap-4 text-center">
+            <div>
+                <p class="text-gray-400 text-xs">Distance</p>
+                <p id="distance" class="font-bold mt-1">—</p>
+            </div>
+            <div>
+                <p class="text-gray-400 text-xs">Est. Fare</p>
+                <p id="fare" class="font-bold mt-1 text-yellow-400">—</p>
+            </div>
+            <div>
+                <p class="text-gray-400 text-xs">From</p>
+                <p id="pickup" class="font-bold mt-1 text-xs">—</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div id="actionButtons" class="space-y-3">
+        <button id="cancelBtn" onclick="cancelRide()"
+            class="w-full py-3 bg-red-900/50 hover:bg-red-800 border border-red-700 text-red-300 font-semibold rounded-xl transition-all">
+            Cancel Ride
+        </button>
+        <a id="payBtn" href="#" class="hidden w-full block text-center py-3 bg-yellow-400 hover:bg-yellow-300 text-black font-bold rounded-xl transition-all">
+            💳 Proceed to Payment
+        </a>
+    </div>
+</div>
+
+<script>
+    const token = localStorage.getItem('token');
+    const rideId = [[${rideId}]];
+    const statusOrder = ['REQUESTED','ACCEPTED','ARRIVING','STARTED','COMPLETED','PAID','CANCELLED'];
+
+    function updateUI(ride) {
+        const status = ride.status;
+        document.getElementById('statusBadge').textContent = status;
+
+        const idx = statusOrder.indexOf(status);
+        statusOrder.slice(0, idx + 1).forEach(s => {
+            const el = document.getElementById('step-' + s);
+            if (el) {
+                const dot = el.querySelector('div');
+                dot.classList.add('border-yellow-400', 'text-yellow-400');
+                dot.classList.remove('border-gray-600');
+            }
+        });
+
+        if (ride.driverName) {
+            document.getElementById('driverCard').classList.remove('hidden');
+            document.getElementById('driverName').textContent = ride.driverName;
+            document.getElementById('vehicleInfo').textContent = (ride.vehicleModel || '') + ' • ' + (ride.vehicleType || '');
+            document.getElementById('vehiclePlate').textContent = ride.vehicleNumber || '—';
+            document.getElementById('driverPhone').textContent = ride.driverPhone || '';
+        }
+
+        document.getElementById('distance').textContent = (ride.distanceKm || '—') + ' km';
+        document.getElementById('fare').textContent = '$' + (ride.estimatedFare || '0.00');
+        document.getElementById('pickup').textContent = ride.pickupAddress || '—';
+
+        if (status === 'COMPLETED') {
+            const payBtn = document.getElementById('payBtn');
+            payBtn.href = '/user/payment/' + rideId;
+            payBtn.classList.remove('hidden');
+            document.getElementById('cancelBtn').classList.add('hidden');
+        }
+        if (status === 'PAID' || status === 'CANCELLED' || status === 'STARTED') {
+            document.getElementById('cancelBtn').classList.add('hidden');
+        }
+    }
+
+    async function fetchRide() {
+        const res = await fetch('/api/rides/' + rideId, {headers: {'Authorization': 'Bearer ' + token}});
+        const data = await res.json();
+        if (data.success) updateUI(data.data);
+    }
+
+    async function cancelRide() {
+        if (!confirm('Cancel this ride?')) return;
+        const res = await fetch('/api/rides/' + rideId + '/cancel', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token},
+            body: JSON.stringify({reason: 'User cancelled'})
+        });
+        const data = await res.json();
+        if (data.success) window.location.href = '/user/dashboard';
+        else alert(data.message);
+    }
+
+    fetchRide();
+    setInterval(fetchRide, 5000); // Poll every 5 seconds
+</script>
+</body>
+</html>
